@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ignite IQ</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1000px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #FF6B35 0%, #F7B801 100%);
+      color: white;
+      padding: 30px;
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: 48px;
+      margin-bottom: 10px;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .header p {
+      font-size: 18px;
+      opacity: 0.95;
+    }
+
+    .content {
+      padding: 40px 30px;
+    }
+
+    /* Difficulty Selector */
+    .difficulty-selector {
+      text-align: center;
+      display: block;
+    }
+
+    .difficulty-selector h2 {
+      color: #333;
+      margin-bottom: 30px;
+      font-size: 28px;
+    }
+
+    .difficulty-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .difficulty-btn {
+      padding: 20px;
+      font-size: 16px;
+      font-weight: bold;
+      border: 2px solid #ddd;
+      background: #f9f9f9;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s;
+      color: #333;
+    }
+
+    .difficulty-btn:hover {
+      background: #FF6B35;
+      color: white;
+      border-color: #FF6B35;
+      transform: translateY(-2px);
+    }
+
+    .difficulty-btn.active {
+      background: #FF6B35;
+      color: white;
+      border-color: #FF6B35;
+      box-shadow: 0 5px 15px rgba(255, 107, 53, 0.3);
+    }
+
+    /* Quiz Screen */
+    .quiz-screen {
+      display: none;
+    }
+
+    .quiz-screen.active {
+      display: block;
+    }
+
+    .difficulty-badge {
+      display: inline-block;
+      background: #FF6B35;
+      color: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-weight: bold;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+
+    .question-container {
+      margin-bottom: 30px;
+    }
+
+    .question-number {
+      color: #999;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    .question-text {
+      font-size: 24px;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 30px;
+      line-height: 1.4;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    .option-btn {
+      padding: 20px;
+      font-size: 16px;
+      text-align: left;
+      border: 2px solid #ddd;
+      background: #f9f9f9;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s;
+      color: #333;
+    }
+
+    .option-btn:hover {
+      background: #FF6B35;
+      color: white;
+      border-color: #FF6B35;
+    }
+
+    .option-btn.selected {
+      background: #FF6B35;
+      color: white;
+      border-color: #FF6B35;
+    }
+
+    .option-btn.correct {
+      background: #2ECC71;
+      color: white;
+      border-color: #2ECC71;
+    }
+
+    .option-btn.incorrect {
+      background: #E74C3C;
+      color: white;
+      border-color: #E74C3C;
+    }
+
+    .option-btn.hidden {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .answer-feedback {
+      font-size: 16px;
+      margin-bottom: 20px;
+      padding: 15px;
+      border-radius: 8px;
+      display: none;
+    }
+
+    .answer-feedback.show {
+      display: block;
+    }
+
+    .answer-feedback.correct {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .answer-feedback.incorrect {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+
+    .spark-box {
+      background: #f0f8ff;
+      border-left: 4px solid #FF6B35;
+      padding: 15px;
+      margin-bottom: 20px;
+      border-radius: 4px;
+      font-style: italic;
+      color: #555;
+      display: none;
+    }
+
+    .spark-box.show {
+      display: block;
+    }
+
+    .controls {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .control-btn {
+      padding: 12px 20px;
+      font-size: 14px;
+      font-weight: bold;
+      border: none;
+      background: #667eea;
+      color: white;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .control-btn:hover:not(:disabled) {
+      background: #764ba2;
+      transform: translateY(-2px);
+    }
+
+    .control-btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    .lifeline-btn {
+      background: #F7B801;
+      color: #333;
+    }
+
+    .lifeline-btn:hover:not(:disabled) {
+      background: #e8a800;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #eee;
+      border-radius: 4px;
+      margin-bottom: 30px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #FF6B35, #F7B801);
+      width: 0%;
+      transition: width 0.3s;
+    }
+
+    .end-screen {
+      display: none;
+      text-align: center;
+    }
+
+    .end-screen.active {
+      display: block;
+    }
+
+    .end-screen h2 {
+      font-size: 36px;
+      color: #FF6B35;
+      margin-bottom: 20px;
+    }
+
+    .score-display {
+      font-size: 48px;
+      font-weight: bold;
+      color: #667eea;
+      margin-bottom: 30px;
+    }
+
+    .restart-btn {
+      padding: 15px 40px;
+      font-size: 18px;
+      font-weight: bold;
+      background: linear-gradient(135deg, #FF6B35, #F7B801);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .restart-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(255, 107, 53, 0.3);
+    }
+
+    .home-screen.active {
+      display: block;
+    }
+
+    .home-screen {
+      display: none;
+    }
+
+    .home-screen h2 {
+      color: #333;
+      margin-bottom: 20px;
+      font-size: 24px;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+    }
+
+    .quiz-card {
+      background: linear-gradient(135deg, #FF6B35, #F7B801);
+      color: white;
+      padding: 25px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-align: center;
+    }
+
+    .quiz-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 30px rgba(255, 107, 53, 0.3);
+    }
+
+    .quiz-card h3 {
+      font-size: 20px;
+      margin-bottom: 10px;
+    }
+
+    .quiz-card p {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🎓 Ignite IQ</h1>
+      <p>Are You Smarter Than a 5th Grader?</p>
+    </div>
+
+    <div class="content">
+      <!-- Home Screen -->
+      <div class="home-screen active">
+        <h2>Welcome to Ignite IQ!</h2>
+        <p style="margin-bottom: 30px; color: #666;">Select a quiz to begin:</p>
+        <div class="card-grid" id="quizCards"></div>
+      </div>
+
+      <!-- Difficulty Selector -->
+      <div class="difficulty-selector" id="difficultySelector" style="display: none;">
+        <h2>Choose Your Difficulty Level</h2>
+        <div class="difficulty-grid" id="difficultyGrid"></div>
+      </div>
+
+      <!-- Quiz Screen -->
+      <div class="quiz-screen" id="quizScreen">
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div style="text-align: center; margin-bottom: 20px;">
+          <span class="difficulty-badge" id="difficultyBadge"></span>
+        </div>
+
+        <div class="controls">
+          <button class="control-btn lifeline-btn" id="fiftyBtn" onclick="use50Fifty()">50/50</button>
+          <button class="control-btn" onclick="goHome()">← Back to Home</button>
+        </div>
+
+        <div class="question-container">
+          <div class="question-number" id="questionNumber"></div>
+          <div class="question-text" id="questionText"></div>
+          <div class="answer-feedback" id="feedback"></div>
+          <div class="spark-box" id="sparkBox"></div>
+          <div class="options" id="optionsContainer"></div>
+        </div>
+
+        <button class="control-btn" id="nextBtn" style="display: none;" onclick="nextQuestion()">
+          Next Question →
+        </button>
+      </div>
+
+      <!-- End Screen -->
+      <div class="end-screen" id="endScreen">
+        <h2>Quiz Complete! 🎉</h2>
+        <div class="score-display" id="finalScore"></div>
+        <button class="restart-btn" onclick="goHome()">Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="quizData.js"></script>
+  <script>
+    let currentQuiz = null;
+    let currentDifficulty = null;
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let answered = false;
+    let fiftyUsed = false;
+    let hiddenOptions = [];
+
+    function initHome() {
+      document.querySelector('.home-screen').classList.add('active');
+      document.querySelector('#difficultySelector').style.display = 'none';
+      document.querySelector('#quizScreen').classList.remove('active');
+      document.querySelector('#endScreen').classList.remove('active');
+
+      const quizCards = document.getElementById('quizCards');
+      quizCards.innerHTML = '';
+
+      QUIZ_REPOSITORY.forEach((quiz) => {
+        const card = document.createElement('div');
+        card.className = 'quiz-card';
+        card.innerHTML = `<h3>${quiz.title}</h3><p>${quiz.date}</p>`;
+        card.onclick = () => startQuiz(quiz);
+        quizCards.appendChild(card);
+      });
+    }
+
+    function startQuiz(quiz) {
+      currentQuiz = quiz;
+      currentDifficulty = null;
+      currentQuestionIndex = 0;
+      score = 0;
+      fiftyUsed = false;
+
+      document.querySelector('.home-screen').classList.remove('active');
+      document.querySelector('#difficultySelector').style.display = 'block';
+
+      const difficultyGrid = document.getElementById('difficultyGrid');
+      difficultyGrid.innerHTML = '';
+
+      quiz.rounds.forEach((round) => {
+        const btn = document.createElement('button');
+        btn.className = 'difficulty-btn';
+        btn.textContent = `Grade ${round.round}`;
+        btn.onclick = () => selectDifficulty(round.difficulty);
+        difficultyGrid.appendChild(btn);
+      });
+    }
+
+    function selectDifficulty(difficulty) {
+      currentDifficulty = difficulty;
+      currentQuestionIndex = 0;
+      score = 0;
+      answered = false;
+      fiftyUsed = false;
+      hiddenOptions = [];
+
+      document.querySelector('#difficultySelector').style.display = 'none';
+      document.querySelector('#quizScreen').classList.add('active');
+      document.getElementById('fiftyBtn').disabled = false;
+      document.getElementById('fiftyBtn').textContent = '50/50';
+
+      const round = currentQuiz.rounds.find(r => r.difficulty === difficulty);
+      document.getElementById('difficultyBadge').textContent = `${round.title}`;
+
+      loadQuestion();
+    }
+
+    function getFilteredQuestions() {
+      const round = currentQuiz.rounds.find(r => r.difficulty === currentDifficulty);
+      return round.questions;
+    }
+
+    function loadQuestion() {
+      const questions = getFilteredQuestions();
+      const question = questions[currentQuestionIndex];
+
+      answered = false;
+      hiddenOptions = [];
+      document.getElementById('fiftyBtn').disabled = fiftyUsed;
+
+      document.getElementById('questionNumber').textContent = `Question ${currentQuestionIndex + 1} of ${questions.length}`;
+      document.getElementById('questionText').textContent = question.q;
+      document.getElementById('feedback').classList.remove('show', 'correct', 'incorrect');
+      document.getElementById('sparkBox').classList.remove('show');
+      document.getElementById('nextBtn').style.display = 'none';
+
+      const optionsContainer = document.getElementById('optionsContainer');
+      optionsContainer.innerHTML = '';
+
+      question.options.forEach((option, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.textContent = option;
+        btn.onclick = () => selectAnswer(option, question.a, question.spark);
+        optionsContainer.appendChild(btn);
+      });
+
+      const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+      document.getElementById('progressFill').style.width = progress + '%';
+    }
+
+    function selectAnswer(selected, correct, spark) {
+      if (answered) return;
+      answered = true;
+
+      const buttons = document.querySelectorAll('.option-btn');
+      buttons.forEach((btn) => {
+        if (btn.textContent === correct) {
+          btn.classList.add('correct');
+        } else if (btn.textContent === selected && selected !== correct) {
+          btn.classList.add('incorrect');
+        }
+        btn.disabled = true;
+      });
+
+      const feedback = document.getElementById('feedback');
+      if (selected === correct) {
+        score++;
+        feedback.textContent = '✓ Correct!';
+        feedback.classList.add('correct', 'show');
+      } else {
+        feedback.textContent = `✗ Incorrect. The correct answer is: ${correct}`;
+        feedback.classList.add('incorrect', 'show');
+      }
+
+      document.getElementById('sparkBox').textContent = spark;
+      document.getElementById('sparkBox').classList.add('show');
+      document.getElementById('nextBtn').style.display = 'inline-block';
+    }
+
+    function use50Fifty() {
+      if (fiftyUsed || answered) return;
+
+      const questions = getFilteredQuestions();
+      const question = questions[currentQuestionIndex];
+      const buttons = document.querySelectorAll('.option-btn');
+      const correctIndex = buttons.length;
+
+      let wrongButtons = [];
+      buttons.forEach((btn, idx) => {
+        if (btn.textContent !== question.a) {
+          wrongButtons.push(idx);
+        }
+      });
+
+      if (wrongButtons.length >= 2) {
+        const toHide = wrongButtons.slice(0, 2);
+        toHide.forEach((idx) => {
+          buttons[idx].classList.add('hidden');
+          hiddenOptions.push(idx);
+        });
+      }
+
+      fiftyUsed = true;
+      document.getElementById('fiftyBtn').disabled = true;
+      document.getElementById('fiftyBtn').textContent = '50/50 (Used)';
+    }
+
+    function nextQuestion() {
+      const questions = getFilteredQuestions();
+      currentQuestionIndex++;
+
+      if (currentQuestionIndex < questions.length) {
+        loadQuestion();
+      } else {
+        endQuiz();
+      }
+    }
+
+    function endQuiz() {
+      const questions = getFilteredQuestions();
+      const percentage = Math.round((score / questions.length) * 100);
+
+      document.querySelector('#quizScreen').classList.remove('active');
+      document.querySelector('#endScreen').classList.add('active');
+      document.getElementById('finalScore').textContent = `${score} / ${questions.length} (${percentage}%)`;
+    }
+
+    function goHome() {
+      initHome();
+    }
+
+    // Initialize on page load
+    window.addEventListener('load', initHome);
+  </script>
+</body>
+</html>
